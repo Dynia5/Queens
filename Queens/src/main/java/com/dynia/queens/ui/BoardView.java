@@ -1,14 +1,19 @@
 package com.dynia.queens.ui;
 
 import com.dynia.queens.model.Board;
+import com.dynia.queens.model.Cell;
+import com.dynia.queens.model.CellState;
 import javafx.geometry.Pos;
+import javafx.scene.control.Label;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
+import javafx.scene.text.Font;
 
 public class BoardView extends GridPane {
     private static final int CELL_SIZE = 60;
-    private Board board;
+    private final Board board;
     private static final Color[] REGION_COLORS = { // 14 colors, maximum amount of colors so there's that, later it'll probably be in a config file once it updates
             Color.web("#F9CB9C"), Color.web("#B4D7F0"), Color.web("#BFE3B4"),
             Color.web("#E2E2E2"), Color.web("#FFE58F"), Color.web("#D7B8F0"),
@@ -17,23 +22,40 @@ public class BoardView extends GridPane {
             Color.web("#E8B48A"), Color.web("#B8B8E8")
     };
 
+    private String symbolFor(CellState state) {
+        if(state == CellState.MARKED_X) return "X";
+
+        if(state == CellState.QUEEN) return "Q";
+
+        return "";
+    }
+
     public BoardView(Board board) {
         this.board = board;
         setAlignment(Pos.CENTER);
         for (int row = 0; row < board.getSize(); row++) {
             for (int col = 0; col < board.getSize(); col++) {
+                Cell cell = board.getCell(row, col);
                 Rectangle rectangle = new Rectangle(CELL_SIZE, CELL_SIZE);
 
+                // Creates label for Queen to be placed in
+                Label label = new Label("");
+                label.setFont(Font.font(30));
+
                 // Same color for each region based on regionId
-                int colorIdx = board.getCell(row, col).getRegionId();
+                int colorIdx = cell.getRegionId();
                 Color color = REGION_COLORS[colorIdx];
 
-                rectangle.setWidth(CELL_SIZE);
-                rectangle.setHeight(CELL_SIZE);
                 rectangle.setFill(color);
                 rectangle.setStroke(Color.BLACK);
 
-                add(rectangle, col, row);
+                StackPane stackPane = new StackPane(rectangle, label); // Allows both the rectangle and possible State to appear on same cell
+                add(stackPane, col, row);
+
+                stackPane.setOnMouseClicked(event -> {
+                    cell.cycleState();
+                    label.setText(symbolFor(cell.getState()));
+                });
             }
         }
     }
