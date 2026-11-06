@@ -32,7 +32,7 @@ public class Generator {
                 continue;
             }
 
-            // If row > 0, checking whenever it touches queen in the row directly aboce
+            // If row > 0, checking whenever it touches queen in the row directly above
             if (row > 0) {
                 if (Math.abs(col - queenCols[row - 1]) <= 1) {
                     continue;
