@@ -1,8 +1,12 @@
 package com.dynia.queens;
 
+import com.dynia.queens.generator.Generator;
 import com.dynia.queens.model.Board;
 import com.dynia.queens.model.CellState;
 import com.dynia.queens.solver.Solver;
+
+import java.lang.reflect.Array;
+import java.util.Arrays;
 
 public class ConsoleDemo {
     public static void main(String[] args) {
@@ -27,5 +31,15 @@ public class ConsoleDemo {
             System.out.println("Board cannot be solved:\n" + board);
             System.out.println("Now it shouldn't be solved, checking: " + board.isSolved()); // Unsolvable boards should return false
         }
+        Generator generator = new Generator();
+        System.out.println("\n\n\nChecking generator:\n");
+        System.out.println(Arrays.toString(generator.placeQueens(8)));
+        System.out.println(Arrays.toString(generator.placeQueens(8)));
+        System.out.println(Arrays.toString(generator.placeQueens(8)));
+        System.out.println(Arrays.toString(generator.placeQueens(8)));
+        System.out.println(Arrays.toString(generator.placeQueens(8)));
+        System.out.println(Arrays.toString(generator.placeQueens(8)));
+        System.out.println(Arrays.toString(generator.placeQueens(8)));
+        System.out.println(Arrays.toString(generator.placeQueens(8)));
     }
 }
