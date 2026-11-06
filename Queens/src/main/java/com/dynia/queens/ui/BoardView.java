@@ -4,6 +4,7 @@ import com.dynia.queens.model.Board;
 import com.dynia.queens.model.Cell;
 import com.dynia.queens.model.CellState;
 import javafx.geometry.Pos;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Label;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.StackPane;
@@ -55,8 +56,16 @@ public class BoardView extends GridPane {
                 stackPane.setOnMouseClicked(event -> {
                     cell.cycleState();
                     label.setText(symbolFor(cell.getState()));
+
+                    // Checking if board is solved by player
+                    if(board.isSolved()) {
+                        Alert alert = new Alert(Alert.AlertType.INFORMATION, "Board solved!");
+                        alert.showAndWait();
+                    }
                 });
             }
         }
     }
+
+
 }

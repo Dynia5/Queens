@@ -16,11 +16,16 @@ public class ConsoleDemo {
         };
         Board board = new Board(regions);
         Solver solver = new Solver();
+
+        System.out.println("Is solved? (Should return false): " + board.isSolved()); // Checking if solved, should return false on empty board
+
         if(solver.solve(board)) {
             System.out.println("Board solved:\n" + board);
+            System.out.println("Is now solved? (Should return true): " + board.isSolved()); // Solved board should return true
         }
         else {
             System.out.println("Board cannot be solved:\n" + board);
+            System.out.println("Now it shouldn't be solved, checking: " + board.isSolved()); // Unsolvable boards should return false
         }
     }
 }
