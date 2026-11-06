@@ -6,7 +6,11 @@ import java.util.*;
 public class Generator {
     private final Random random = new Random();
 
-    public int[] placeQueens(int size) {
+    // Directions
+    private static final int[] DR = {-1, 1, 0, 0};
+    private static final int[] DC = {0, 0, -1, 1};
+
+    private int[] placeQueens(int size) {
         int[] queenCols = new int[size];
         Arrays.fill(queenCols, -1);
         placeRow(queenCols, 0, size);
@@ -48,5 +52,39 @@ public class Generator {
             }
         }
         return false;
+    }
+
+    private int[][] growRegions(int[] queenCols, int size) {
+        int[][] regions = new int[size][size];
+        for(int i=0; i<size; i++) {
+            Arrays.fill(regions[i], -1);
+        }
+
+        for (int r = 0; r < size; r++) {
+            regions[r][queenCols[r]] = r;
+        }
+
+        int unclaimed = size * size - size;
+
+
+        while(unclaimed > 0){
+            int r = random.nextInt(size);
+            int c = random.nextInt(size);
+
+            if (regions[r][c] == -1) continue;
+            int d = random.nextInt(4);
+            int neighbourRow = r + DR[d];
+            int neighbourCol = c + DC[d];
+
+            if((neighbourRow >= 0 && neighbourRow < size) && (neighbourCol >= 0 && neighbourCol < size) && regions[neighbourRow][neighbourCol] == -1) {
+                regions[neighbourRow][neighbourCol] = regions[r][c];
+                unclaimed--;
+            }
+        }
+        return regions;
+    }
+    public int[][] generate(int size) {
+        int[] queenCols = placeQueens(size);
+        return growRegions(queenCols, size);
     }
 }
