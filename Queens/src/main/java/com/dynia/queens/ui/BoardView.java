@@ -3,6 +3,8 @@ package com.dynia.queens.ui;
 import com.dynia.queens.model.Board;
 import com.dynia.queens.model.Cell;
 import com.dynia.queens.model.CellState;
+import javafx.animation.PauseTransition;
+import javafx.application.Platform;
 import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Label;
@@ -11,6 +13,7 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 import javafx.scene.text.Font;
+import javafx.util.Duration;
 
 public class BoardView extends GridPane {
     private static final int CELL_SIZE = 60;
@@ -61,6 +64,7 @@ public class BoardView extends GridPane {
                     if(board.isSolved()) {
                         Alert alert = new Alert(Alert.AlertType.INFORMATION, "Board solved!");
                         alert.showAndWait();
+                        PauseTransition pause = new PauseTransition(Duration.seconds(3));
                     }
                 });
             }
