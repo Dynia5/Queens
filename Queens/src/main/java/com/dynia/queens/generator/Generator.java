@@ -1,14 +1,19 @@
 package com.dynia.queens.generator;
 
 
+import com.dynia.queens.model.Board;
+import com.dynia.queens.solver.Solver;
+
 import java.util.*;
 
 public class Generator {
     private final Random random = new Random();
+    private final Solver solver = new Solver();
 
     // Directions
     private static final int[] DR = {-1, 1, 0, 0};
     private static final int[] DC = {0, 0, -1, 1};
+    public int attempts = 0;
 
     private int[] placeQueens(int size) {
         int[] queenCols = new int[size];
@@ -84,7 +89,19 @@ public class Generator {
         return regions;
     }
     public int[][] generate(int size) {
-        int[] queenCols = placeQueens(size);
-        return growRegions(queenCols, size);
+        int counter = 0;
+        while (true) {
+            counter++;
+            int[] queenCols = placeQueens(size);
+            int[][] regions = growRegions(queenCols, size);
+            Board board = new Board(regions);
+            if (solver.countSolutions(board, 2) == 1) {
+                attempts = counter;
+                return regions;
+            }
+        }
+    }
+    public int getAttempts() {
+        return attempts;
     }
 }
