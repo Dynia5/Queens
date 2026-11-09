@@ -26,4 +26,23 @@ public class Solver {
         }
         return false;
     }
+
+    public int countSolutions(Board board, int limit) {
+        return countRow(board, 0, limit);
+    }
+    private int countRow(Board board, int row, int limit) {
+        if (row == board.getSize()) return 1;
+        int count = 0;
+        for(int col = 0; col < board.getSize(); col++) {
+            if(board.canPlaceQueen(row, col)) {
+                board.getCell(row, col).setState(CellState.QUEEN);
+                count += countRow(board, row+1, limit);
+                board.getCell(row, col).setState(CellState.EMPTY);
+                if(count >= limit) {
+                    return count;
+                }
+            }
+        }
+        return count;
+    }
 }
