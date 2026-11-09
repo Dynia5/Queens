@@ -2,11 +2,7 @@ package com.dynia.queens;
 
 import com.dynia.queens.generator.Generator;
 import com.dynia.queens.model.Board;
-import com.dynia.queens.model.CellState;
 import com.dynia.queens.solver.Solver;
-
-import java.lang.reflect.Array;
-import java.util.Arrays;
 
 public class ConsoleDemo {
     public static void main(String[] args) {
@@ -36,12 +32,12 @@ public class ConsoleDemo {
 
         System.out.println("Generating multiple example boards: ");
         Generator generator = new Generator();
-        int[] sizes = {5, 8, 9, 12};
+        int[] sizes = {5, 8, 9};
         for(int size : sizes) {
             System.out.println("Size: " + size);
             for(int i=0; i<5; i++) {
                 long start = System.currentTimeMillis();
-                generator.generate(size);
+                generator.generateByRetry(size);
                 long end = System.currentTimeMillis();
 
                 System.out.println("Attempts: " + generator.getAttempts() + ", time: " + (end - start) + " ms");

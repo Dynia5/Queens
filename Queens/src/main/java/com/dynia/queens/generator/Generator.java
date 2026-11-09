@@ -88,7 +88,7 @@ public class Generator {
         }
         return regions;
     }
-    public int[][] generate(int size) {
+    public int[][] generateByRetry(int size) {
         int counter = 0;
         while (true) {
             counter++;
