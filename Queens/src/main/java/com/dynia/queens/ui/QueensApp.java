@@ -9,32 +9,28 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
-import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 
 public class QueensApp extends Application {
 
+    private final Generator generator = new Generator(); // Generator class to implement generator solutions
 
-    private void newGame(BorderPane root, int size) {
-        Generator generator = new Generator();
+    private void newGame(BorderPane root, int size) { // Creates board when clicked New Game
         int[][] regions;
-        if(size <= 8) {
-            regions = generator.generateByRetry(size);
-        }
-        else { // method generateByRetry() doesn't work for big fields, other method needed
-            regions = generator.generateByRetry(size); // Currently placeholder, will switch to different method later on
-        }
+        regions = generator.generateByRetry(size);
+        // TODO - use a smarter generator for boards with sizes above 8, current generator takes too long to find a singular solution for bigger boards
+        // TODO - change line 20 into an if/else when smarter generator is implemented
         Board board = new Board(regions);
+        BoardView boardView = new BoardView(board);
+
+        root.setCenter(boardView);
     }
 
     @Override
-    public void start(Stage stage) {
-        Generator generator = new Generator();
-        int[][] regions = generator.generateByRetry(8);
-
+    public void start(Stage stage) { // Function to start application running, triggered in com/dynia/queens/Main.java
         ComboBox<Integer> comboBox = new ComboBox<>();
-        comboBox.getItems().addAll(5, 6, 7, 8); // Creates a list of choosable values for board size
-        comboBox.setValue(8); // Setting static value
+        comboBox.getItems().addAll(5, 6, 7, 8, 9); // Creates a list of choosable values for board size
+        comboBox.setValue(5); // Default size
 
         Button newGameBtn = new Button("New Game"); // New Game button, when clicked it generates new board
         HBox hBox = new HBox(comboBox, newGameBtn);
@@ -43,19 +39,19 @@ public class QueensApp extends Application {
         hBox.setSpacing(10);
         hBox.setPadding(new Insets(10));
 
-        BorderPane borderPane = new BorderPane();
-
-        Board board = new Board(regions);
-
-        BoardView boardView = new BoardView(board);
+        BorderPane borderPane = new BorderPane(); // BorderPane to include playing field + other necessities (buttons, status etc.)
+        newGame(borderPane, comboBox.getValue());
 
         borderPane.setTop(hBox);
-        borderPane.setCenter(boardView);
 
         Scene scene = new Scene(borderPane, 600, 600);
 
         stage.setTitle("Queens");
         stage.setScene(scene);
         stage.show();
+
+        newGameBtn.setOnAction(event -> {
+            newGame(borderPane, comboBox.getValue());
+        });
     }
 }
