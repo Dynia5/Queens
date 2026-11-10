@@ -44,4 +44,16 @@ public class Cell {
         }
         else return ".";
     }
+
+    public void cycleState() { // Cycles between Cell states for UI purposes (game rule)
+        if (state == CellState.EMPTY) {
+            setState(CellState.MARKED_X);
+        }
+        else if(state == CellState.MARKED_X) {
+            setState(CellState.QUEEN);
+        }
+        else if(state == CellState.QUEEN) {
+            setState(CellState.EMPTY);
+        }
+    }
 }

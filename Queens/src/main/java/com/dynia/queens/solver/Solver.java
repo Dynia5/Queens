@@ -6,16 +6,14 @@ import com.dynia.queens.model.CellState;
 public class Solver {
 
     public boolean solve(Board board) {
-        for (int row = 0; row < board.getSize(); row++) {
-            return solveRow(board, row);
-        }
-        return false;
+        return solveRow(board, 0);
     }
 
     private boolean solveRow(Board board, int row) {
         if (row == board.getSize()) return true; // Every row has a queen, return true. Without this, this method runs forever
 
-        for(int col = 0; col < row; col++) {
+        for(int col = 0; col < board.getSize(); col++) {
+            System.out.println("row " + row + ", trying col " + col);
             if (board.canPlaceQueen(row, col)) {
                 board.getCell(row, col).setState(CellState.QUEEN);
                 if(solveRow(board, row+1)) {
@@ -27,5 +25,24 @@ public class Solver {
             }
         }
         return false;
+    }
+
+    public int countSolutions(Board board, int limit) {
+        return countRow(board, 0, limit);
+    }
+    private int countRow(Board board, int row, int limit) {
+        if (row == board.getSize()) return 1;
+        int count = 0;
+        for(int col = 0; col < board.getSize(); col++) {
+            if(board.canPlaceQueen(row, col)) {
+                board.getCell(row, col).setState(CellState.QUEEN);
+                count += countRow(board, row+1, limit);
+                board.getCell(row, col).setState(CellState.EMPTY);
+                if(count >= limit) {
+                    return count;
+                }
+            }
+        }
+        return count;
     }
 }

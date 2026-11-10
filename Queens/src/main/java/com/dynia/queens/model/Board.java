@@ -83,4 +83,45 @@ public class Board {
         int regionId = grid[row][col].getRegionId();
         return !(hasQueenInRow(row) || hasQueenInColumn(col) || hasQueenInRegion(regionId) || hasAdjacentQueen(row, col));
     }
+
+    public boolean isSolved() {
+        int[] rowCount = new int[size];
+        int[] colCount = new int[size];
+        int[] regionCount = new int[size];
+
+        for(int row = 0; row < size; row++) {
+            for(int col = 0; col < size; col++) {
+                if(getCell(row, col).hasQueen()) {
+                    rowCount[row] += 1;
+                    colCount[col] += 1;
+                    regionCount[getCell(row, col).getRegionId()] += 1;
+                    if(hasAdjacentQueen(row, col)) return false; // Two queens are touching, board can't be solved
+                }
+            }
+        }
+        for(int row = 0; row < rowCount.length; row++) {
+            if(rowCount[row] != 1) {
+                return false;
+            }
+        }
+        for(int col = 0; col < colCount.length; col++) {
+            if (colCount[col] != 1) {
+                return false;
+            }
+        }
+        for(int reg = 0; reg < regionCount.length; reg++) {
+            if(regionCount[reg] != 1) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public void clear() { // Clears board and sets every state to empty
+        for(int row = 0; row < getSize(); row++) {
+            for(int col = 0; col < getSize(); col++) {
+                getCell(row, col).setState(CellState.EMPTY);
+            }
+        }
+    }
 }
