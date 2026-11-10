@@ -14,16 +14,18 @@ import javafx.stage.Stage;
 public class QueensApp extends Application {
 
     private final Generator generator = new Generator(); // Generator class to implement generator solutions
+    private Board currentBoard;
+    private BoardView currentBoardView;
 
     private void newGame(BorderPane root, int size) { // Creates board when clicked New Game
         int[][] regions;
         regions = generator.generateByRetry(size);
         // TODO - use a smarter generator for boards with sizes above 8, current generator takes too long to find a singular solution for bigger boards
         // TODO - change line 20 into an if/else when smarter generator is implemented
-        Board board = new Board(regions);
-        BoardView boardView = new BoardView(board);
+        currentBoard = new Board(regions);
+        currentBoardView = new BoardView(currentBoard);
 
-        root.setCenter(boardView);
+        root.setCenter(currentBoardView);
     }
 
     @Override
@@ -33,7 +35,8 @@ public class QueensApp extends Application {
         comboBox.setValue(5); // Default size
 
         Button newGameBtn = new Button("New Game"); // New Game button, when clicked it generates new board
-        HBox hBox = new HBox(comboBox, newGameBtn);
+        Button resetBtn = new Button("Reset"); // Reset button, resets current board WITHOUT changing the board itself
+        HBox hBox = new HBox(comboBox, newGameBtn, resetBtn);
 
         // Breathing room for hBox
         hBox.setSpacing(10);
@@ -52,6 +55,10 @@ public class QueensApp extends Application {
 
         newGameBtn.setOnAction(event -> {
             newGame(borderPane, comboBox.getValue());
+        });
+        resetBtn.setOnAction(event -> {
+            currentBoard.clear(); // Clears each cell and sets it to empty
+            currentBoardView.refresh(); // Refreshes board - in this case clears board to properly showcase empty cells
         });
     }
 }

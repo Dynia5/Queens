@@ -116,4 +116,12 @@ public class Board {
         }
         return true;
     }
+
+    public void clear() { // Clears board and sets every state to empty
+        for(int row = 0; row < getSize(); row++) {
+            for(int col = 0; col < getSize(); col++) {
+                getCell(row, col).setState(CellState.EMPTY);
+            }
+        }
+    }
 }
