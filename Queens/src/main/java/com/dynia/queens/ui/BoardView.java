@@ -25,6 +25,7 @@ public class BoardView extends GridPane {
             Color.web("#DCC7A8"), Color.web("#C9D6A3"), Color.web("#9EC1E8"),
             Color.web("#E8B48A"), Color.web("#B8B8E8")
     };
+    private final Label[][] labels;
 
     private String symbolFor(CellState state) {
         if(state == CellState.MARKED_X) return "X";
@@ -36,6 +37,7 @@ public class BoardView extends GridPane {
 
     public BoardView(Board board) {
         this.board = board;
+        labels = new Label[board.getSize()][board.getSize()];
         setAlignment(Pos.CENTER);
         for (int row = 0; row < board.getSize(); row++) {
             for (int col = 0; col < board.getSize(); col++) {
@@ -45,6 +47,7 @@ public class BoardView extends GridPane {
                 // Creates label for Queen to be placed in
                 Label label = new Label("");
                 label.setFont(Font.font(30));
+                labels[row][col] = label; // Creates reference for storing each label in each cell
 
                 // Same color for each region based on regionId
                 int colorIdx = cell.getRegionId();
@@ -58,7 +61,7 @@ public class BoardView extends GridPane {
 
                 stackPane.setOnMouseClicked(event -> {
                     cell.cycleState();
-                    label.setText(symbolFor(cell.getState()));
+                    refresh();
 
                     // Checking if board is solved by player
                     if(board.isSolved()) {
@@ -71,5 +74,14 @@ public class BoardView extends GridPane {
         }
     }
 
+    public void refresh() {
+        for(int row=0; row < board.getSize(); row++) {
+            for(int col = 0; col < board.getSize(); col++) {
+                // Sets state on screen for each current cell// Sets state on screen for each current cell
+                CellState state = board.getCell(row, col).getState();
+                labels[row][col].setText(symbolFor(state));
+            }
+        }
+    }
 
 }
