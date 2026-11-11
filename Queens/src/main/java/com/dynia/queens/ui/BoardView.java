@@ -27,6 +27,11 @@ public class BoardView extends GridPane {
     };
     private final Label[][] labels;
 
+    public void gameIsSolved() {
+        Alert alert = new Alert(Alert.AlertType.INFORMATION, "Board solved!");
+        alert.showAndWait();
+    }
+
     private String symbolFor(CellState state) {
         if(state == CellState.MARKED_X) return "X";
 
@@ -65,9 +70,7 @@ public class BoardView extends GridPane {
 
                     // Checking if board is solved by player
                     if(board.isSolved()) {
-                        Alert alert = new Alert(Alert.AlertType.INFORMATION, "Board solved!");
-                        alert.showAndWait();
-                        PauseTransition pause = new PauseTransition(Duration.seconds(3));
+                        gameIsSolved();
                     }
                 });
             }
