@@ -91,10 +91,10 @@ public class Board {
 
         for(int row = 0; row < size; row++) {
             for(int col = 0; col < size; col++) {
-                if(getCell(row, col).hasQueen()) {
+                if(grid[row][col].hasQueen()) {
                     rowCount[row] += 1;
                     colCount[col] += 1;
-                    regionCount[getCell(row, col).getRegionId()] += 1;
+                    regionCount[grid[row][col].getRegionId()] += 1;
                     if(hasAdjacentQueen(row, col)) return false; // Two queens are touching, board can't be solved
                 }
             }
@@ -118,10 +118,21 @@ public class Board {
     }
 
     public void clear() { // Clears board and sets every state to empty
-        for(int row = 0; row < getSize(); row++) {
-            for(int col = 0; col < getSize(); col++) {
-                getCell(row, col).setState(CellState.EMPTY);
+        for(int row = 0; row < size; row++) {
+            for(int col = 0; col < size; col++) {
+                grid[row][col].setState(CellState.EMPTY);
             }
         }
+    }
+
+    public Board copyEmpty() { // Returns an empty copied board with its regions, needed for the hint button
+        int[][] regions = new int[size][size];
+        for(int row = 0; row < size; row++) {
+            for(int col = 0; col < size; col++) {
+                regions[row][col] = grid[row][col].getRegionId(); // Builds regions array by each grid region id
+            }
+        }
+
+        return new Board(regions);
     }
 }

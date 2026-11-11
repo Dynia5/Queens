@@ -45,7 +45,8 @@ public class QueensApp extends Application {
         Button newGameBtn = new Button("New Game"); // New Game button, when clicked it generates new board
         Button resetBtn = new Button("Reset"); // Reset button, resets current board WITHOUT changing the board itself
         Button showSolutionBtn = new Button("Show Solution"); // Show Solution button, finishes game and shows solution on board
-        HBox hBox = new HBox(comboBox, newGameBtn, resetBtn, showSolutionBtn);
+        Button hintBtn = new Button("Hint"); // Hint button, either fixes one wrong queen placement or adds one new queen placement
+        HBox hBox = new HBox(comboBox, newGameBtn, resetBtn, showSolutionBtn, hintBtn);
 
         // Breathing room for hBox
         hBox.setSpacing(10);
