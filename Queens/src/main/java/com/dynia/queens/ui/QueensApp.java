@@ -2,10 +2,13 @@ package com.dynia.queens.ui;
 
 import com.dynia.queens.generator.Generator;
 import com.dynia.queens.model.Board;
+import com.dynia.queens.solver.HintResult;
+import com.dynia.queens.solver.Hinter;
 import com.dynia.queens.solver.Solver;
 import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.layout.BorderPane;
@@ -17,13 +20,14 @@ public class QueensApp extends Application {
     private final Generator generator = new Generator(); // Generator class to implement generator solutions
     private Board currentBoard;
     private BoardView currentBoardView;
-    private Solver solver = new Solver();
+    private final Solver solver = new Solver(); // Implements solver to solve entire board
+    private final Hinter hinter = new Hinter(); // Implements hinter to give different hints
 
     private void newGame(BorderPane root, int size) { // Creates board when clicked New Game
         int[][] regions;
         regions = generator.generateByRetry(size);
         // TODO - use a smarter generator for boards with sizes above 8, current generator takes too long to find a singular solution for bigger boards
-        // TODO - change line 20 into an if/else when smarter generator is implemented
+        // TODO - change generateByRetry call to an if/else when better generator is implemented
         currentBoard = new Board(regions);
         currentBoardView = new BoardView(currentBoard);
 
@@ -36,16 +40,37 @@ public class QueensApp extends Application {
         currentBoardView.refresh();
     }
 
+    private void showHintAlert(HintResult result) { // Based on result, give proper alert
+        Alert alert;
+        if(result == HintResult.REMOVED_WRONG_QUEEN) {
+            alert = new Alert(Alert.AlertType.INFORMATION, "Wrong Queen removed");
+            alert.show();
+        }
+        else if (result == HintResult.REMOVED_WRONG_X) {
+            alert = new Alert(Alert.AlertType.INFORMATION, "Wrong X removed");
+            alert.show();
+        }
+        else if(result == HintResult.PLACED_QUEEN) {
+            alert = new Alert(Alert.AlertType.INFORMATION, "Placed Queen");
+            alert.show();
+        }
+        else {
+            alert = new Alert(Alert.AlertType.INFORMATION, "Nothing to do, board's already complete");
+            alert.show();
+        }
+    }
+
     @Override
     public void start(Stage stage) { // Function to start application running, triggered in com/dynia/queens/Main.java
         ComboBox<Integer> comboBox = new ComboBox<>();
-        comboBox.getItems().addAll(5, 6, 7, 8, 9); // Creates a list of choosable values for board size
+        comboBox.getItems().addAll(5, 6, 7, 8); // Creates a list of choosable values for board size
         comboBox.setValue(5); // Default size
 
         Button newGameBtn = new Button("New Game"); // New Game button, when clicked it generates new board
         Button resetBtn = new Button("Reset"); // Reset button, resets current board WITHOUT changing the board itself
         Button showSolutionBtn = new Button("Show Solution"); // Show Solution button, finishes game and shows solution on board
-        HBox hBox = new HBox(comboBox, newGameBtn, resetBtn, showSolutionBtn);
+        Button hintBtn = new Button("Hint"); // Hint button, either fixes one wrong queen placement, fixes one wrong X placement or adds one new queen placement
+        HBox hBox = new HBox(comboBox, newGameBtn, resetBtn, showSolutionBtn, hintBtn);
 
         // Breathing room for hBox
         hBox.setSpacing(10);
@@ -72,6 +97,14 @@ public class QueensApp extends Application {
         showSolutionBtn.setOnAction(event -> {
             showSolution();
             currentBoardView.gameIsSolved();
+        });
+        hintBtn.setOnAction(event -> {
+            HintResult result = hinter.applyHint(currentBoard); // Does hint for board
+            currentBoardView.refresh();
+            showHintAlert(result);
+            if(currentBoard.isSolved()) {
+                currentBoardView.gameIsSolved();
+            }
         });
     }
 }
