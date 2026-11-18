@@ -7,13 +7,13 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class SolverTest {
-    private static final int[][] REGIONS = {
-            {0, 0, 1, 1, 1},
-            {0, 1, 1, 2, 2},
-            {0, 3, 3, 2, 2},
-            {3, 3, 4, 4, 2},
-            {3, 4, 4, 4, 4}
-    };
+        private static final int[][] REGIONS = {
+                {0, 0, 1, 1, 1},
+                {0, 1, 1, 2, 2},
+                {0, 3, 3, 2, 2},
+                {3, 3, 4, 4, 2},
+                {3, 4, 4, 4, 4}
+        };
 
     @Test
     void solveCheck() {
@@ -47,6 +47,6 @@ public class SolverTest {
         };
         Board board = new Board(UNSOLVABLEBOARD);
         Solver solver = new Solver();
-        assertFalse(solver.solve(board)); // Unsolvable board can't be solved so returns fals
+        assertFalse(solver.solve(board)); // Unsolvable board can't be solved so returns false
     }
 }
