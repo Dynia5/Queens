@@ -13,7 +13,7 @@ public class Solver {
         if (row == board.getSize()) return true; // Every row has a queen, return true. Without this, this method runs forever
 
         for(int col = 0; col < board.getSize(); col++) {
-            System.out.println("row " + row + ", trying col " + col);
+            // System.out.println("row " + row + ", trying col " + col); // For debugging
             if (board.canPlaceQueen(row, col)) {
                 board.getCell(row, col).setState(CellState.QUEEN);
                 if(solveRow(board, row+1)) {

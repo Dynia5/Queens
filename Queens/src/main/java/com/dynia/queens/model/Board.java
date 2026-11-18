@@ -135,4 +135,14 @@ public class Board {
 
         return new Board(regions);
     }
+    public boolean isEmpty() {
+        for(int row = 0; row < size; row++) {
+            for(int col = 0; col < size; col++) {
+                if(grid[row][col].hasQueen() || grid[row][col].getState() == CellState.MARKED_X) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
 }

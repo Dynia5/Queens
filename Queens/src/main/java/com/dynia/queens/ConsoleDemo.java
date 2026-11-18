@@ -9,7 +9,7 @@ import java.util.ArrayList;
 import java.util.Objects;
 
 public class ConsoleDemo {
-    private static boolean copiedBoardsMatch(ArrayList<Integer> originalBoard, ArrayList<Integer> copiedBoard) {
+    public static boolean copiedBoardsMatch(ArrayList<Integer> originalBoard, ArrayList<Integer> copiedBoard) {
         for(int i=0; i < originalBoard.size(); i++) {
             if(!Objects.equals(originalBoard.get(i), copiedBoard.get(i))) {
                 return false;
