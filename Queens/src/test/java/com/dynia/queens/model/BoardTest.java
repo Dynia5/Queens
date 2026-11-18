@@ -60,47 +60,6 @@ public class BoardTest {
     }
 
     @Test
-    void cycleStateCyclesProperly() { // Checks cycleState function if it properly cycles
-        // Proper order:
-        /*
-            EMPTY
-            MARKED_X
-            QUEEN
-         */
-        Cell cell = new Cell(0, 0, 0);
-        cell.cycleState();
-        assertSame(CellState.MARKED_X, cell.getState());
-        cell.cycleState();
-        assertSame(CellState.QUEEN, cell.getState());
-        cell.cycleState();
-        assertSame(CellState.EMPTY, cell.getState());
-    }
-
-    @Test
-    void hasQueenCheck() {
-        // Checks hasQueen() alongside with checking if CellState is proper
-        Cell cell = new Cell(0, 0, 0);
-        cell.setState(CellState.QUEEN);
-        assertTrue(cell.hasQueen());
-        assertNotSame(CellState.EMPTY, cell.getState());
-        assertNotSame(CellState.MARKED_X, cell.getState());
-    }
-
-    @Test
-    void getRegionIdCheck() { // Checks getRegionId()
-        int randomRegionId = ThreadLocalRandom.current().nextInt(0, 10);
-        Cell cell = new Cell(0, 0, randomRegionId);
-        assertEquals(cell.getRegionId(), randomRegionId);
-    }
-    @Test
-    void getRowAndColCheck() { // Checks both getRow() and getCell()
-        int randomRow = ThreadLocalRandom.current().nextInt(0, 5);
-        int randomCol = ThreadLocalRandom.current().nextInt(0, 5);
-        Cell cell = new Cell(randomRow, randomCol, 0);
-        assertEquals(cell.getRow(), randomRow);
-        assertEquals(cell.getCol(), randomCol);
-    }
-    @Test
     void isInsideCheck() {
         Board board = new Board(REGIONS); // Regions is a 5x5 board
         // Each field should be inside board, values are from 0 to 4
@@ -253,5 +212,24 @@ public class BoardTest {
 
             }
         }
+    }
+
+    @Test
+    void getSizeCheck() {
+        Board board = new Board(REGIONS);
+        final int size = board.getSize();
+        assertEquals(5, size); // Original board should have 5x5 regions
+        final int[][] boardSevenSize = { // should have getSize = 7
+                {0, 0, 0, 1, 1, 1, 1},
+                {0, 0, 1, 1, 2, 2, 3},
+                {4, 0, 1, 2, 2, 3, 3},
+                {4, 4, 4, 2, 3, 3, 5},
+                {4, 5, 5, 5, 5, 5, 5},
+                {4, 5, 5, 5, 6, 6, 6},
+                {5, 5, 6, 6, 6, 6, 6}
+        };
+        Board sevenBoard = new Board(boardSevenSize);
+        final int sevenBoardSize = sevenBoard.getSize();
+        assertEquals(7, sevenBoardSize);
     }
 }
