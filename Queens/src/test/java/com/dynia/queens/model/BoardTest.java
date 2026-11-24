@@ -232,4 +232,79 @@ public class BoardTest {
         final int sevenBoardSize = sevenBoard.getSize();
         assertEquals(7, sevenBoardSize);
     }
+
+    @Test
+    void checkAutoXForOneQueenCheck() {
+        for(int queenRow = 0; queenRow < REGIONS.length; queenRow++) {
+            for(int queenCol = 0; queenCol < REGIONS.length; queenCol++) {
+                Board board = new Board(REGIONS);
+                board.getCell(queenRow, queenCol).setState(CellState.QUEEN);
+                board.applyAutoX();
+                for(int row = 0; row < board.getSize(); row++) { // Checks each row if Xs are correctly placed
+                    if (row == queenRow) continue;
+                    assertEquals(CellState.AUTO_X, board.getCell(row, queenCol).getState());
+                }
+                for(int col = 0; col < board.getSize(); col++) {
+                    if(col == queenCol) continue;
+                    assertEquals(CellState.AUTO_X, board.getCell(queenRow, col).getState());
+                }
+                for(int row = 0; row < board.getSize(); row++) { // Checks entire region of queen,
+                    for(int col = 0; col < board.getSize(); col++) {
+                        if(row == queenRow && col == queenCol) continue;
+                        if(board.getCell(row, col).getRegionId() == board.getCell(queenRow, queenCol).getRegionId()) {
+                            assertSame(CellState.AUTO_X, board.getCell(row, col).getState());
+                        }
+                    }
+                }
+                for(int dr = -1; dr <= 1; dr++) {
+                    for(int dc = -1; dc <= 1; dc++) {
+                        if(dr == 0 && dc == 0) continue; // If checked cell is square itself
+
+                        if(board.isInside(queenRow + dr, queenCol + dc)) { // Doesn't check outside of bounds
+                            assertSame(CellState.AUTO_X, board.getCell(queenRow + dr, queenCol + dc).getState());
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    void nonBlockedSquareIsEmptyCheck() {
+        Board board = new Board(REGIONS);
+        board.getCell(2, 2).setState(CellState.QUEEN);
+        board.applyAutoX();
+        assertSame(CellState.EMPTY, board.getCell(0, 0).getState()); // For queen at (2, 2), cell (0, 0) should be empty
+    }
+
+    @Test
+    void markedXStaysMarkedCheck() {
+        Board board = new Board(REGIONS);
+        board.getCell(1, 2).setState(CellState.MARKED_X); // Placed marked X at future AUTO_X space
+        board.getCell(2, 2).setState(CellState.QUEEN); // Placed queen at place, places AUTO_Xs everywhere
+        board.applyAutoX();
+        assertSame(CellState.MARKED_X, board.getCell(1, 2).getState());
+    }
+
+    @Test
+    void markedXNotRemovedFromQueenRemovalCheck() {
+        // When human placed X (MARKED_X) gets placed, and queen is placed
+        // where the queen would place an AUTO_X at the MARKED_X place
+        // and then the queen is removed, the MARKED_X which was placed
+        // before should NOT get removed
+        Board board = new Board(REGIONS);
+        board.getCell(1, 2).setState(CellState.MARKED_X); // Placed marked X at future AUTO_X space
+        board.getCell(2, 2).setState(CellState.QUEEN); // Placed queen at place, places AUTO_Xs everywhere
+        board.applyAutoX();
+        assertSame(CellState.MARKED_X, board.getCell(1, 2).getState()); // Same test as before
+        board.getCell(2, 2).setState(CellState.EMPTY); // Changes queen to EMPTY, like a human removed the queen
+        board.applyAutoX();
+        assertSame(CellState.MARKED_X, board.getCell(1, 2).getState());
+
+        for (int row = 0; row < board.getSize(); row++) {
+            for(int col = 0; col < board.getSize(); col++) {
+                assertNotSame(CellState.AUTO_X, board.getCell(row, col).getState());
+            }
+        }
+    }
 }
