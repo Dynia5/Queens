@@ -18,6 +18,7 @@ import javafx.util.Duration;
 public class BoardView extends GridPane {
     private static final int CELL_SIZE = 60;
     private final Board board;
+    private boolean autoX;
     private static final Color[] REGION_COLORS = { // 14 colors, maximum amount of colors so there's that, later it'll probably be in a config file once it updates
             Color.web("#F9CB9C"), Color.web("#B4D7F0"), Color.web("#BFE3B4"),
             Color.web("#E2E2E2"), Color.web("#FFE58F"), Color.web("#D7B8F0"),
@@ -35,10 +36,27 @@ public class BoardView extends GridPane {
     private String symbolFor(CellState state) {
         if(state == CellState.MARKED_X) return "X";
 
+        if(state == CellState.AUTO_X) return "x";
+
         if(state == CellState.QUEEN) return "Q";
 
         return "";
     }
+
+    public void setAutoX(boolean autoX) {
+        this.autoX = autoX;
+    }
+
+    public void update() {
+        if (autoX) {
+            board.applyAutoX();
+        }
+        else {
+            board.clearAutoX();
+        }
+        refresh();
+    }
+
 
     public BoardView(Board board) {
         this.board = board;
@@ -66,7 +84,7 @@ public class BoardView extends GridPane {
 
                 stackPane.setOnMouseClicked(event -> {
                     cell.cycleState();
-                    refresh();
+                    update();
 
                     // Checking if board is solved by player
                     if(board.isSolved()) {

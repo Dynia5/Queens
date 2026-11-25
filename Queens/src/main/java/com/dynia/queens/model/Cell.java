@@ -39,7 +39,7 @@ public class Cell {
         if (state == CellState.QUEEN) {
             return "Q";
         }
-        if (state == CellState.MARKED_X) {
+        if (state == CellState.MARKED_X || state == CellState.AUTO_X) {
             return "X";
         }
         else return ".";
@@ -49,7 +49,7 @@ public class Cell {
         if (state == CellState.EMPTY) {
             setState(CellState.MARKED_X);
         }
-        else if(state == CellState.MARKED_X) {
+        else if(state == CellState.MARKED_X || state == CellState.AUTO_X) {
             setState(CellState.QUEEN);
         }
         else if(state == CellState.QUEEN) {

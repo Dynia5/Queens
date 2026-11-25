@@ -3,5 +3,6 @@ package com.dynia.queens.model;
 public enum CellState {
     EMPTY,
     QUEEN,
-    MARKED_X
+    MARKED_X,
+    AUTO_X
 }
