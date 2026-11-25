@@ -6,7 +6,9 @@ import com.dynia.queens.solver.HintResult;
 import com.dynia.queens.solver.Hinter;
 import com.dynia.queens.solver.Solver;
 import javafx.application.Application;
+import javafx.application.Platform;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
@@ -16,6 +18,8 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.stage.Stage;
 
+import java.awt.*;
+
 public class QueensApp extends Application {
 
     private final Generator generator = new Generator(); // Generator class to implement generator solutions
@@ -23,7 +27,7 @@ public class QueensApp extends Application {
     private BoardView currentBoardView;
     private final Solver solver = new Solver(); // Implements solver to solve entire board
     private final Hinter hinter = new Hinter(); // Implements hinter to give different hints
-    private final CheckBox autoXCheckbox = new CheckBox("Auto X");
+    private final CheckBox autoXCheckbox = new CheckBox("Auto X"); // New Checkbox that applies the auto X functionality
 
     private void newGame(BorderPane root, int size) { // Creates board when clicked New Game
         int[][] regions;
@@ -73,17 +77,25 @@ public class QueensApp extends Application {
         Button resetBtn = new Button("Reset"); // Reset button, resets current board WITHOUT changing the board itself
         Button showSolutionBtn = new Button("Show Solution"); // Show Solution button, finishes game and shows solution on board
         Button hintBtn = new Button("Hint"); // Hint button, either fixes one wrong queen placement, fixes one wrong X placement or adds one new queen placement
+        Button exitBtn = new Button("Exit"); // Exit button, safely closes the application
 
+        // Main hBox, contains most buttons and most functionality for each clickable action
         HBox hBox = new HBox(comboBox, newGameBtn, resetBtn, showSolutionBtn, hintBtn, autoXCheckbox);
+        HBox exitHBox = new HBox(exitBtn);
 
         // Breathing room for hBox
-        hBox.setSpacing(10);
-        hBox.setPadding(new Insets(10));
+        hBox.setSpacing(10); // Spacing between buttons
+        hBox.setPadding(new Insets(10)); // Padding against the edges of the application
+
+        exitHBox.setSpacing(10);
+        exitHBox.setAlignment(Pos.CENTER_RIGHT);
+        exitHBox.setPadding(new Insets(10));
 
         BorderPane borderPane = new BorderPane(); // BorderPane to include playing field + other necessities (buttons, status etc.)
         newGame(borderPane, comboBox.getValue());
 
         borderPane.setTop(hBox);
+        borderPane.setBottom(exitHBox);
 
         Scene scene = new Scene(borderPane, 600, 600);
 
@@ -114,6 +126,9 @@ public class QueensApp extends Application {
         autoXCheckbox.setOnAction(event -> {
             currentBoardView.setAutoX(autoXCheckbox.isSelected());
             currentBoardView.update();
+        });
+        exitBtn.setOnAction(event -> {
+            Platform.exit();
         });
     }
 }
