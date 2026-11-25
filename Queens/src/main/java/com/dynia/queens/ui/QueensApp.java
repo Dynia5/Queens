@@ -11,6 +11,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.CheckBox;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.stage.Stage;
@@ -22,6 +23,7 @@ public class QueensApp extends Application {
     private BoardView currentBoardView;
     private final Solver solver = new Solver(); // Implements solver to solve entire board
     private final Hinter hinter = new Hinter(); // Implements hinter to give different hints
+    private final CheckBox autoXCheckbox = new CheckBox("Auto X");
 
     private void newGame(BorderPane root, int size) { // Creates board when clicked New Game
         int[][] regions;
@@ -30,6 +32,7 @@ public class QueensApp extends Application {
         // TODO - change generateByRetry call to an if/else when better generator is implemented
         currentBoard = new Board(regions);
         currentBoardView = new BoardView(currentBoard);
+        currentBoardView.setAutoX(autoXCheckbox.isSelected());
 
         root.setCenter(currentBoardView);
     }
@@ -37,7 +40,7 @@ public class QueensApp extends Application {
     private void showSolution() {
         currentBoard.clear();
         solver.solve(currentBoard);
-        currentBoardView.refresh();
+        currentBoardView.update();
     }
 
     private void showHintAlert(HintResult result) { // Based on result, give proper alert
@@ -70,7 +73,8 @@ public class QueensApp extends Application {
         Button resetBtn = new Button("Reset"); // Reset button, resets current board WITHOUT changing the board itself
         Button showSolutionBtn = new Button("Show Solution"); // Show Solution button, finishes game and shows solution on board
         Button hintBtn = new Button("Hint"); // Hint button, either fixes one wrong queen placement, fixes one wrong X placement or adds one new queen placement
-        HBox hBox = new HBox(comboBox, newGameBtn, resetBtn, showSolutionBtn, hintBtn);
+
+        HBox hBox = new HBox(comboBox, newGameBtn, resetBtn, showSolutionBtn, hintBtn, autoXCheckbox);
 
         // Breathing room for hBox
         hBox.setSpacing(10);
@@ -89,10 +93,11 @@ public class QueensApp extends Application {
 
         newGameBtn.setOnAction(event -> {
             newGame(borderPane, comboBox.getValue()); // Starts new game when clicked
+            currentBoardView.update();
         });
         resetBtn.setOnAction(event -> {
             currentBoard.clear(); // Clears each cell and sets it to empty
-            currentBoardView.refresh(); // Refreshes board - in this case clears board to properly showcase empty cells
+            currentBoardView.update(); // Refreshes board - in this case clears board to properly showcase empty cells
         });
         showSolutionBtn.setOnAction(event -> {
             showSolution();
@@ -100,11 +105,15 @@ public class QueensApp extends Application {
         });
         hintBtn.setOnAction(event -> {
             HintResult result = hinter.applyHint(currentBoard); // Does hint for board
-            currentBoardView.refresh();
+            currentBoardView.update();
             showHintAlert(result);
             if(currentBoard.isSolved()) {
                 currentBoardView.gameIsSolved();
             }
+        });
+        autoXCheckbox.setOnAction(event -> {
+            currentBoardView.setAutoX(autoXCheckbox.isSelected());
+            currentBoardView.update();
         });
     }
 }
