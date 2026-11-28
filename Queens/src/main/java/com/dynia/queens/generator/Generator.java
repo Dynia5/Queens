@@ -104,4 +104,44 @@ public class Generator {
     public int getAttempts() {
         return attempts;
     }
+
+    private int fill(int[][] regions, boolean[][] visited, int row, int col, int regionId) {
+        int size = regions.length;
+
+        if(row < 0 || row >= size || col < 0 || col >= size) return 0; // Checks if not outside the board
+
+        if(visited[row][col]) return 0; // If already painted, return 0
+        if(regions[row][col] != regionId) return 0; // If a different region, also return 0
+
+        visited[row][col] = true; // "Paints" square
+
+        int painted = 1;
+        for(int d = 0; d < 4; d++) {
+            painted += fill(regions, visited, row+DR[d], col+DC[d], regionId);
+        }
+        return painted;
+    }
+
+    boolean isRegionConnected(int[][] regions, int regionId) {
+        int size = regions.length;
+        int total = 0;
+        int startRow = -1, startCol = -1;
+
+        for(int row = 0; row < size; row++) {
+            for(int col = 0; col < size; col++) {
+                if(regions[row][col] == regionId) {
+                    total++;
+                    if(startRow == -1) {
+                        startRow = row;
+                        startCol = col;
+                    }
+                }
+            }
+        }
+        if(total == 0) return false;
+
+        boolean[][] visited = new boolean[size][size];
+        int painted = fill(regions, visited, startRow, startCol, regionId);
+        return painted == total;
+    }
 }
