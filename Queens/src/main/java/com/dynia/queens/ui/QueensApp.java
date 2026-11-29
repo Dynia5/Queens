@@ -34,9 +34,10 @@ public class QueensApp extends Application {
         if(size <= 8) {
             regions = generator.generateByRetry(size);
         }
-        else {
+        else if (size <= 12) {
             regions = generator.generateByRepair(size);
         }
+        else regions = generator.generateByRepair(size); // Current placeholder, will change when function for faster generation will appear
         currentBoard = new Board(regions);
         currentBoardView = new BoardView(currentBoard);
         currentBoardView.setAutoX(autoXCheckbox.isSelected());
@@ -73,7 +74,7 @@ public class QueensApp extends Application {
     @Override
     public void start(Stage stage) { // Function to start application running, triggered in com/dynia/queens/Main.java
         ComboBox<Integer> comboBox = new ComboBox<>();
-        comboBox.getItems().addAll(5, 6, 7, 8, 9, 10, 11); // Creates a list of choosable values for board size
+        comboBox.getItems().addAll(5, 6, 7, 8, 9, 10, 11, 12); // Creates a list of choosable values for board size
         comboBox.setValue(5); // Default size
 
         Button newGameBtn = new Button("New Game"); // New Game button, when clicked it generates new board
