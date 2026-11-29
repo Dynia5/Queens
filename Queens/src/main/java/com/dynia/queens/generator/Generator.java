@@ -10,10 +10,17 @@ public class Generator {
     private final Random random = new Random();
     private final Solver solver = new Solver();
 
+    private static final int MAX_REPAIRS = 200; // Maximum amount of retries for the smart generator
+
     // Directions
     private static final int[] DR = {-1, 1, 0, 0};
     private static final int[] DC = {0, 0, -1, 1};
     public int attempts = 0;
+
+    // Counters for generateByRepair, reset at the start of every call
+    private int freshBoards = 0;      // how many boards were grown from scratch
+    private int repairs = 0;          // how many successful repairOnce calls
+    private long solverTimeNanos = 0; // total time spent inside findSolutions
 
     private int[] placeQueens(int size) {
         int[] queenCols = new int[size];
@@ -143,5 +150,90 @@ public class Generator {
         boolean[][] visited = new boolean[size][size];
         int painted = fill(regions, visited, startRow, startCol, regionId);
         return painted == total;
+    }
+
+    private int[] findOtherSolution(List<int[]> solutions, int[] queenCols) {
+        for(int i=0; i < solutions.size(); i++) {
+            if(!Arrays.equals(solutions.get(i), queenCols)) {
+                return solutions.get(i); // Return new solution
+            }
+        }
+        return null; // No other solution
+    }
+
+    private boolean repairOnce(int[][] regions, int[] queenCols, int[] other) {
+        int size = regions.length;
+
+        // Random order of rows and directions, so the repair doesn't repeat the same
+        // choice every time and get stuck moving squares back and forth
+        List<Integer> rows = new ArrayList<>();
+        for (int i = 0; i < size; i++) {
+            rows.add(i);
+        }
+        Collections.shuffle(rows, random);
+
+        List<Integer> directions = new ArrayList<>(List.of(0, 1, 2, 3));
+
+        for (int row : rows) {
+            if (other[row] == queenCols[row]) continue;
+
+            int col = other[row];
+            int oldRegion = regions[row][col];
+
+            Collections.shuffle(directions, random);
+            for (int d : directions) {
+                int nRow = row + DR[d];
+                int nCol = col + DC[d];
+                if (nRow < 0 || nRow >= size || nCol < 0 || nCol >= size) continue;
+
+                int newRegion = regions[nRow][nCol];
+                if (newRegion == oldRegion) continue;
+
+                regions[row][col] = newRegion;
+                if (isRegionConnected(regions, oldRegion)) {
+                    return true;
+                }
+                regions[row][col] = oldRegion;
+            }
+        }
+        return false;
+    }
+
+    public int[][] generateByRepair(int size) {
+        freshBoards = 0;
+        repairs = 0;
+        solverTimeNanos = 0;
+
+        while (true) {
+            freshBoards++;
+            int[] queenCols = placeQueens(size);
+            int[][] regions = growRegions(queenCols, size);
+
+            for (int repair = 0; repair < MAX_REPAIRS; repair++) {
+                long start = System.nanoTime();
+                List<int[]> solutions = solver.findSolutions(new Board(regions), 2);
+                solverTimeNanos += System.nanoTime() - start;
+
+                int[] other = findOtherSolution(solutions, queenCols);
+
+                if (other == null) {
+                    return regions;
+                }
+                if (!repairOnce(regions, queenCols, other)) {
+                    break;
+                }
+                repairs++;
+            }
+        }
+    }
+
+    public int getFreshBoards() {
+        return freshBoards;
+    }
+    public int getRepairs() {
+        return repairs;
+    }
+    public long getSolverTimeMillis() {
+        return solverTimeNanos / 1_000_000; // nanoseconds -> milliseconds
     }
 }
