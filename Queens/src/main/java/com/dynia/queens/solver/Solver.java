@@ -3,6 +3,9 @@ package com.dynia.queens.solver;
 import com.dynia.queens.model.Board;
 import com.dynia.queens.model.CellState;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class Solver {
 
     public boolean solve(Board board) {
@@ -44,5 +47,31 @@ public class Solver {
             }
         }
         return count;
+    }
+
+    private void findRow(Board board, int row, int limit, int[] cols, List<int[]> solutions) {
+        if(row == board.getSize()) {
+            solutions.add(cols.clone());
+            return;
+        }
+        for(int col = 0; col < board.getSize(); col++) {
+            if(board.canPlaceQueen(row, col)) {
+                board.getCell(row, col).setState(CellState.QUEEN);
+                cols[row] = col;
+                findRow(board, row+1, limit, cols, solutions);
+                board.getCell(row, col).setState(CellState.EMPTY);
+
+                if(solutions.size() >= limit) {
+                    return;
+                }
+            }
+        }
+    }
+
+    public List<int[]> findSolutions(Board board, int limit) {
+        List<int[]> solutions = new ArrayList<>();
+        int[] cols = new int[board.getSize()];
+        findRow(board, 0, limit, cols, solutions);
+        return solutions;
     }
 }

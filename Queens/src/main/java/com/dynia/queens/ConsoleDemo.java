@@ -44,15 +44,18 @@ public class ConsoleDemo {
 
         System.out.println("Generating multiple example boards: ");
         Generator generator = new Generator();
-        int[] sizes = {5, 8};
+        int[] sizes = {9, 10, 11};
         for(int size : sizes) {
             System.out.println("Size: " + size);
             for(int i=0; i<5; i++) {
                 long start = System.currentTimeMillis();
-                generator.generateByRetry(size);
+                generator.generateByRepair(size);
                 long end = System.currentTimeMillis();
 
-                System.out.println("Attempts: " + generator.getAttempts() + ", time: " + (end - start) + " ms");
+                System.out.println("Fresh boards: " + generator.getFreshBoards()
+                        + ", repairs: " + generator.getRepairs()
+                        + ", solver time: " + generator.getSolverTimeMillis() + " ms"
+                        + ", total time: " + (end - start) + " ms");
             }
         }
 
@@ -93,6 +96,20 @@ public class ConsoleDemo {
         else {
             System.out.println("Boards don't match!");
             System.out.println("Source: first Array: " + arrayListBoardForCopy + ", second array: " + arrayListCopiedBoard);
+        }
+
+        System.out.println("Generating multiple BIG example boards: ");
+        int[] bigSizes = {9, 10, 11, 12, 13, 14};
+        for(int size : bigSizes) {
+            System.out.println("Size: " + size);
+            for(int i=0; i<5; i++) {
+                long start = System.currentTimeMillis();
+                generator.generateByRepair(size);
+                long end = System.currentTimeMillis();
+
+                System.out.println("Time: " + (end - start) + " ms");
+            }
+            System.out.print("\n");
         }
     }
 }
