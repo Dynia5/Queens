@@ -7,21 +7,21 @@ import com.dynia.queens.solver.Hinter;
 import com.dynia.queens.solver.Solver;
 import javafx.application.Application;
 import javafx.application.Platform;
+import javafx.concurrent.Task;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Button;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.CheckBox;
+import javafx.scene.control.*;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.text.Font;
 import javafx.stage.Stage;
 
-import java.awt.*;
 
 public class QueensApp extends Application {
 
+    private static final long MIN_GENERATING_MS = 250; // Shows "Generating" screen for 250ms - 0.25s
+    private HBox controls; // Used for blocking buttons during generation - we cannot have double generation at the same time
     private final Generator generator = new Generator(); // Generator class to implement generator solutions
     private Board currentBoard;
     private BoardView currentBoardView;
@@ -30,19 +30,49 @@ public class QueensApp extends Application {
     private final CheckBox autoXCheckbox = new CheckBox("Auto X"); // New Checkbox that applies the auto X functionality
 
     private void newGame(BorderPane root, int size) { // Creates board when clicked New Game
-        int[][] regions;
-        if(size <= 8) {
-            regions = generator.generateByRetry(size);
-        }
-        else if (size <= 12) {
-            regions = generator.generateByRepair(size);
-        }
-        else regions = generator.generateByRepair(size); // Current placeholder, will change when function for faster generation will appear
-        currentBoard = new Board(regions);
-        currentBoardView = new BoardView(currentBoard);
-        currentBoardView.setAutoX(autoXCheckbox.isSelected());
+        Label generatingLabel = new Label("Generating...");
+        generatingLabel.setFont(Font.font(24));
+        root.setCenter(generatingLabel);
+        controls.setDisable(true);
 
-        root.setCenter(currentBoardView);
+        Task<int[][]> task = new Task<>() { // background thread for generating the board
+            @Override
+            protected int[][] call() throws Exception {
+                long start = System.currentTimeMillis();
+                int[][] regions;
+                if(size <= 8) {
+                    regions = generator.generateByRetry(size);
+                }
+                else if (size <= 12) {
+                    regions = generator.generateByRepair(size);
+                }
+                else regions = generator.generateByRepair(size); // Current placeholder, will change when function for faster generation will appear
+                long elapsed = System.currentTimeMillis() - start;
+                if(elapsed < MIN_GENERATING_MS) {
+                    Thread.sleep(MIN_GENERATING_MS - elapsed);
+                }
+                return regions;
+            }
+        };
+
+        task.setOnSucceeded(event -> {
+            currentBoard = new Board(task.getValue());
+            currentBoardView = new BoardView(currentBoard);
+            currentBoardView.setAutoX(autoXCheckbox.isSelected());
+            currentBoardView.update();
+            root.setCenter(currentBoardView);
+            controls.setDisable(false);
+        });
+
+        task.setOnFailed(event -> {
+            root.setCenter(new Label("Generating failed: " + task.getException().getMessage()));
+            controls.setDisable(false);
+        });
+
+        Thread thread = new Thread(task);
+        thread.setDaemon(true);
+        thread.start();
+
     }
 
     private void showSolution() {
@@ -84,12 +114,12 @@ public class QueensApp extends Application {
         Button exitBtn = new Button("Exit"); // Exit button, safely closes the application
 
         // Main hBox, contains most buttons and most functionality for each clickable action
-        HBox hBox = new HBox(comboBox, newGameBtn, resetBtn, showSolutionBtn, hintBtn, autoXCheckbox);
+        controls = new HBox(comboBox, newGameBtn, resetBtn, showSolutionBtn, hintBtn, autoXCheckbox);
         HBox exitHBox = new HBox(exitBtn);
 
         // Breathing room for hBox
-        hBox.setSpacing(10); // Spacing between buttons
-        hBox.setPadding(new Insets(10)); // Padding against the edges of the application
+        controls.setSpacing(10); // Spacing between buttons
+        controls.setPadding(new Insets(10)); // Padding against the edges of the application
 
         exitHBox.setSpacing(10);
         exitHBox.setAlignment(Pos.CENTER_RIGHT);
@@ -98,7 +128,7 @@ public class QueensApp extends Application {
         BorderPane borderPane = new BorderPane(); // BorderPane to include playing field + other necessities (buttons, status etc.)
         newGame(borderPane, comboBox.getValue());
 
-        borderPane.setTop(hBox);
+        borderPane.setTop(controls);
         borderPane.setBottom(exitHBox);
 
         Scene scene = new Scene(borderPane, 900, 900);
@@ -109,7 +139,6 @@ public class QueensApp extends Application {
 
         newGameBtn.setOnAction(event -> {
             newGame(borderPane, comboBox.getValue()); // Starts new game when clicked
-            currentBoardView.update();
         });
         resetBtn.setOnAction(event -> {
             currentBoard.clear(); // Clears each cell and sets it to empty
