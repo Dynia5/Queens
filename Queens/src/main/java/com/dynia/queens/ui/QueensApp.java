@@ -14,6 +14,8 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
 
@@ -28,6 +30,8 @@ public class QueensApp extends Application {
     private final Solver solver = new Solver(); // Implements solver to solve entire board
     private final Hinter hinter = new Hinter(); // Implements hinter to give different hints
     private final CheckBox autoXCheckbox = new CheckBox("Auto X"); // New Checkbox that applies the auto X functionality
+    private final GameTimer timer = new GameTimer(); // Timer to count time in current game
+    private boolean gameOver; // True once the current game has ended (solved or solution shown), so it can't be "won" again
 
     private void newGame(BorderPane root, int size) { // Creates board when clicked New Game
         Label generatingLabel = new Label("Generating...");
@@ -62,6 +66,9 @@ public class QueensApp extends Application {
             currentBoardView.update();
             root.setCenter(currentBoardView);
             controls.setDisable(false);
+            gameOver = false; // A new game has started
+            timer.start();
+            currentBoardView.setOnSolved(this::playerSolved);
         });
 
         task.setOnFailed(event -> {
@@ -76,9 +83,23 @@ public class QueensApp extends Application {
     }
 
     private void showSolution() {
+        gameOver = true; // Showing the answer ends the game, but doesn't count as a win
+        timer.stop();
         currentBoard.clear();
         solver.solve(currentBoard);
         currentBoardView.update();
+
+        Alert alert = new Alert(Alert.AlertType.INFORMATION, "Here's the solution!");
+        alert.show();
+    }
+
+    private void playerSolved() { // Called when the player completes the board, by clicking or by a hint
+        if (gameOver) return; // Already ended (e.g. after Show Solution or an earlier win): no second "win"
+        gameOver = true;
+        timer.stop();
+
+        Alert alert = new Alert(Alert.AlertType.INFORMATION, "Board solved in " + timer.format() + "!");
+        alert.show();
     }
 
     private void showHintAlert(HintResult result) { // Based on result, give proper alert
@@ -113,23 +134,26 @@ public class QueensApp extends Application {
         Button hintBtn = new Button("Hint"); // Hint button, either fixes one wrong queen placement, fixes one wrong X placement or adds one new queen placement
         Button exitBtn = new Button("Exit"); // Exit button, safely closes the application
 
+        Region spacer = new Region(); // Spacer for bottom bar, fills empty space and pushes other buttons / functionalities to sides
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+
         // Main hBox, contains most buttons and most functionality for each clickable action
         controls = new HBox(comboBox, newGameBtn, resetBtn, showSolutionBtn, hintBtn, autoXCheckbox);
-        HBox exitHBox = new HBox(exitBtn);
+        HBox bottomBarHbox = new HBox(timer, spacer, exitBtn); // Exit HBox, contains exit button
 
         // Breathing room for hBox
         controls.setSpacing(10); // Spacing between buttons
         controls.setPadding(new Insets(10)); // Padding against the edges of the application
 
-        exitHBox.setSpacing(10);
-        exitHBox.setAlignment(Pos.CENTER_RIGHT);
-        exitHBox.setPadding(new Insets(10));
+        bottomBarHbox.setSpacing(10);
+        bottomBarHbox.setAlignment(Pos.CENTER_RIGHT);
+        bottomBarHbox.setPadding(new Insets(10));
 
         BorderPane borderPane = new BorderPane(); // BorderPane to include playing field + other necessities (buttons, status etc.)
         newGame(borderPane, comboBox.getValue());
 
         borderPane.setTop(controls);
-        borderPane.setBottom(exitHBox);
+        borderPane.setBottom(bottomBarHbox);
 
         Scene scene = new Scene(borderPane, 900, 900);
 
@@ -146,14 +170,13 @@ public class QueensApp extends Application {
         });
         showSolutionBtn.setOnAction(event -> {
             showSolution();
-            currentBoardView.gameIsSolved();
         });
         hintBtn.setOnAction(event -> {
             HintResult result = hinter.applyHint(currentBoard); // Does hint for board
             currentBoardView.update();
             showHintAlert(result);
             if(currentBoard.isSolved()) {
-                currentBoardView.gameIsSolved();
+                playerSolved();
             }
         });
         autoXCheckbox.setOnAction(event -> {
