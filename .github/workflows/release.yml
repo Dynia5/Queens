@@ -1,0 +1,59 @@
+name: Build apps
+
+# Runs when you push a version tag (e.g. v1.0.0), or by hand from the Actions tab
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  package:
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: Queens
+        shell: bash   # the same commands on every system, Windows included
+
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '25'
+          cache: 'maven'
+
+      # The same steps you ran on your Mac
+      - name: Build and test
+        run: mvn -B clean package
+
+      - name: Collect the jars
+        run: |
+          mvn -B dependency:copy-dependencies -DincludeScope=runtime -DoutputDirectory=target/libs
+          cp target/Queens-1.0-SNAPSHOT.jar target/libs/
+
+      - name: Package the app
+        run: |
+          jpackage --type app-image --name Queens --app-version 1.0.0 \
+            --input target/libs --main-jar Queens-1.0-SNAPSHOT.jar \
+            --main-class com.dynia.queens.Main --dest target/dist
+
+      # Pack into one archive. tar keeps the "this file can be run" permission,
+      # which Linux and macOS need; Windows doesn't use it, so zip is fine there.
+      - name: Archive (Linux / macOS)
+        if: runner.os != 'Windows'
+        run: tar -czf Queens-${{ runner.os }}.tar.gz -C target/dist .
+
+      - name: Archive (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: Compress-Archive -Path target/dist/* -DestinationPath Queens-Windows.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Queens-${{ runner.os }}
+          path: |
+            Queens/Queens-*.tar.gz
+            Queens/Queens-*.zip

@@ -3,8 +3,6 @@ package com.dynia.queens.ui;
 import com.dynia.queens.model.Board;
 import com.dynia.queens.model.Cell;
 import com.dynia.queens.model.CellState;
-import javafx.animation.PauseTransition;
-import javafx.application.Platform;
 import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Label;
@@ -13,11 +11,11 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 import javafx.scene.text.Font;
-import javafx.util.Duration;
 
 public class BoardView extends GridPane {
     private static final int CELL_SIZE = 60;
     private final Board board;
+    private boolean autoX;
     private static final Color[] REGION_COLORS = { // 14 colors, maximum amount of colors so there's that, later it'll probably be in a config file once it updates
             Color.web("#F9CB9C"), Color.web("#B4D7F0"), Color.web("#BFE3B4"),
             Color.web("#E2E2E2"), Color.web("#FFE58F"), Color.web("#D7B8F0"),
@@ -26,14 +24,36 @@ public class BoardView extends GridPane {
             Color.web("#E8B48A"), Color.web("#B8B8E8")
     };
     private final Label[][] labels;
+    private Runnable onSolved;
+
+    public void setOnSolved(Runnable onSolved) {
+        this.onSolved = onSolved;
+    }
 
     private String symbolFor(CellState state) {
         if(state == CellState.MARKED_X) return "X";
+
+        if(state == CellState.AUTO_X) return "x";
 
         if(state == CellState.QUEEN) return "Q";
 
         return "";
     }
+
+    public void setAutoX(boolean autoX) {
+        this.autoX = autoX;
+    }
+
+    public void update() {
+        if (autoX) {
+            board.applyAutoX();
+        }
+        else {
+            board.clearAutoX();
+        }
+        refresh();
+    }
+
 
     public BoardView(Board board) {
         this.board = board;
@@ -61,13 +81,11 @@ public class BoardView extends GridPane {
 
                 stackPane.setOnMouseClicked(event -> {
                     cell.cycleState();
-                    refresh();
+                    update();
 
                     // Checking if board is solved by player
                     if(board.isSolved()) {
-                        Alert alert = new Alert(Alert.AlertType.INFORMATION, "Board solved!");
-                        alert.showAndWait();
-                        PauseTransition pause = new PauseTransition(Duration.seconds(3));
+                        onSolved.run();
                     }
                 });
             }
