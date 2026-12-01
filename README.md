@@ -4,7 +4,7 @@
 
 Homemade version of the game **Queens**, written in Java with JavaFX. Generates boards which can be solved by players. Includes basic hint making, solver solution, automatic marking, timer and other functionality buttons.
 
-![Queens gameplay](docs/screenshot.png)
+![Queens gameplay](docs/demo.gif)
 
 ## Puzzle
 
